@@ -1,6 +1,7 @@
 package ma.gestionlogs;
 
 import java.io.BufferedReader;
+
 import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -15,6 +16,11 @@ import ma.gestionlogs.model.LogEvent;
 import ma.gestionlogs.repository.InMemoryRuleRepository;
 import ma.gestionlogs.service.LogIngestionService;
 import ma.gestionlogs.service.RuleDetectionService;
+import ma.gestionlogs.repository.AnomalyRepository;
+import ma.gestionlogs.repository.MongoAnomalyRepository;
+import ma.gestionlogs.service.AnomalyDetectionConfig;
+import ma.gestionlogs.service.AnomalyDetectionService;
+import ma.gestionlogs.service.AnomalyScheduler;
 
 public class SyslogTcpReceiver {
 
@@ -37,6 +43,8 @@ public class SyslogTcpReceiver {
         RuleDetectionService ruleEngine = new RuleDetectionService(ruleRepo);
         ingestionService = new LogIngestionService(logRepo, ruleEngine);
 
+        demarrerDetectionAnomalies(logRepo, mongo);
+
         System.out.println("Demarrage du recepteur TCP sur le port " + PORT);
 
         try (ServerSocket server = new ServerSocket(PORT)) {
@@ -49,7 +57,18 @@ public class SyslogTcpReceiver {
             System.err.println("Impossible de demarrer le recepteur : " + e.getMessage());
         }
     }
-
+    
+    private static void demarrerDetectionAnomalies(LogRepository logRepo, MongoConnection mongo) {
+        try {
+            AnomalyDetectionConfig config = AnomalyDetectionMain.chargerConfiguration();
+            AnomalyRepository anomalyRepo = new MongoAnomalyRepository(mongo.getAnomaliesCollection());
+            AnomalyDetectionService service = new AnomalyDetectionService(logRepo, anomalyRepo, config);
+            new AnomalyScheduler(service, config.getPeriodeAnalyse()).demarrer();
+        } catch (RuntimeException e) {
+            System.err.println("Detection d'anomalies non demarree : " + e.getMessage());
+        }
+    }
+    
     private static void handleClient(Socket client) {
         String ip = client.getInetAddress().getHostAddress();
         System.out.println("Connexion etablie depuis : " + client.getInetAddress());

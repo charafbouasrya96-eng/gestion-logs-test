@@ -17,6 +17,7 @@ public class MongoConnection implements AutoCloseable {
             "mongodb://localhost:27017/?serverSelectionTimeoutMS=5000";
     private static final String DEFAULT_DATABASE = "gestion_logs";
     private static final String LOGS_COLLECTION = "logs";
+    private static final String ANOMALIES_COLLECTION = "anomalies";
 
     private final MongoClient client;
     private final MongoDatabase database;
@@ -32,6 +33,10 @@ public class MongoConnection implements AutoCloseable {
 
     public MongoCollection<Document> getLogsCollection() {
         return database.getCollection(LOGS_COLLECTION);
+    }
+
+    public MongoCollection<Document> getAnomaliesCollection() {
+        return database.getCollection(ANOMALIES_COLLECTION);
     }
 
     /** Retourne true si le serveur MongoDB répond. */
