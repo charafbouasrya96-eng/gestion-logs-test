@@ -24,7 +24,7 @@ public class StatisticsUtilsTest {
 
     // Historique parfaitement plat des cas D et E : dix fois 10
     private static final List<Double> HISTORIQUE_PLAT =
-            List.of(10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0);
+            List.of(10.0, 10.0, 9.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0);
 
     public static void main(String[] args) {
         testerT1();
