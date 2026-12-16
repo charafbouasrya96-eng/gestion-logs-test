@@ -19,12 +19,6 @@ import ma.gestionlogs.model.Anomaly;
 import ma.gestionlogs.model.AnomalyLevel;
 import ma.gestionlogs.model.AnomalyType;
 
-/**
- * Stockage MongoDB des anomalies (collection "anomalies").
- * Les Instant sont stockes en Date BSON, comme dans MongoLogRepository.
- * L'identifiant de l'anomalie sert de _id : sauvegarder deux fois la meme
- * anomalie met a jour le meme document (pas de doublon).
- */
 public class MongoAnomalyRepository implements AnomalyRepository {
 
     private final MongoCollection<Document> collection;
@@ -36,7 +30,6 @@ public class MongoAnomalyRepository implements AnomalyRepository {
             collection.createIndex(Indexes.ascending("level"));
             collection.createIndex(Indexes.ascending("hostname"));
         } catch (MongoException e) {
-            // MongoDB injoignable au demarrage : on previent, on ne plante pas.
             System.err.println("[MONGODB] Impossible de creer les index des anomalies : " + e.getMessage());
         }
     }
@@ -47,14 +40,12 @@ public class MongoAnomalyRepository implements AnomalyRepository {
             throw new IllegalArgumentException("save : l'anomalie est null");
         }
         try {
-            // replaceOne + upsert : remplace le document de meme _id, ou le cree s'il n'existe pas.
             collection.replaceOne(
                     Filters.eq("_id", anomaly.getId()),
                     versDocument(anomaly),
                     new ReplaceOptions().upsert(true));
             System.out.println("[MONGODB] Anomalie enregistree : " + anomaly.getId());
         } catch (MongoException e) {
-            // Une panne MongoDB ne doit jamais arreter l'analyse.
             System.err.println("[MONGODB] Echec de sauvegarde de l'anomalie : " + e.getMessage());
         }
     }
@@ -82,13 +73,23 @@ public class MongoAnomalyRepository implements AnomalyRepository {
         if (from == null || to == null) {
             throw new IllegalArgumentException("findByPeriod : from et to sont obligatoires");
         }
-        // from inclus (gte), to exclu (lt), comme dans le contrat
         return rechercher(Filters.and(
                 Filters.gte("detectedAt", Date.from(from)),
                 Filters.lt("detectedAt", Date.from(to))));
     }
 
-    /** Lit les documents qui verifient le filtre, du plus recent au plus ancien. */
+    @Override
+    public Anomaly findById(String id) {
+        if (id == null) {
+            return null;
+        }
+        Document doc = collection.find(Filters.eq("_id", id)).first();
+        if (doc == null) {
+            return null;
+        }
+        return depuisDocument(doc);
+    }
+
     private List<Anomaly> rechercher(Bson filtre) {
         List<Anomaly> resultat = new ArrayList<>();
         for (Document doc : collection.find(filtre).sort(Sorts.descending("detectedAt"))) {
@@ -97,7 +98,6 @@ public class MongoAnomalyRepository implements AnomalyRepository {
         return resultat;
     }
 
-    /** Anomaly -> document MongoDB. */
     private static Document versDocument(Anomaly a) {
         return new Document("_id", a.getId())
                 .append("type", a.getType().name())
@@ -114,7 +114,6 @@ public class MongoAnomalyRepository implements AnomalyRepository {
                 .append("description", a.getDescription());
     }
 
-    /** Document MongoDB -> Anomaly. */
     private static Anomaly depuisDocument(Document d) {
         return new Anomaly(
                 AnomalyType.valueOf(d.getString("type")),

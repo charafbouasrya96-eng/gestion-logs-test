@@ -1,20 +1,20 @@
 package ma.gestionlogs.api.service;
 
 import java.time.Instant;
-import java.util.function.Supplier;
 
 import ma.gestionlogs.api.dto.HealthStatus;
+import ma.gestionlogs.repository.MongoConnection;
 
 public class HealthService {
 
-    private final Supplier<Boolean> mongoPing;
+    private final MongoConnection mongo;
 
-    public HealthService(Supplier<Boolean> mongoPing) {
-        this.mongoPing = mongoPing;
+    public HealthService(MongoConnection mongo) {
+        this.mongo = mongo;
     }
 
     public HealthStatus check() {
-        boolean mongoUp = mongoPing.get();
+        boolean mongoUp = mongo.ping();
         return new HealthStatus(
                 "UP",
                 mongoUp ? "UP" : "DOWN",

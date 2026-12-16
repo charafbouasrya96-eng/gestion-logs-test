@@ -20,4 +20,10 @@ public interface LogRepository {
 
     /** Logs reçus entre from (inclus) et to (exclu), du plus récent au plus ancien. */
     List<LogEvent> findByPeriod(Instant from, Instant to);
+
+    /** Un log par son identifiant, ou null s'il n'existe pas. */
+    LogEvent findById(String id);
+
+    /** Logs d'un service donné, du plus récent au plus ancien. */
+    List<LogEvent> findByService(String service);
 }

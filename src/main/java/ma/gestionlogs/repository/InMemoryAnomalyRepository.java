@@ -11,14 +11,8 @@ import java.util.stream.Collectors;
 import ma.gestionlogs.model.Anomaly;
 import ma.gestionlogs.model.AnomalyLevel;
 
-/**
- * Stockage des anomalies en memoire, utilise pour les tests unitaires
- * (comme InMemoryLogRepository). Ne sert jamais en production.
- */
 public class InMemoryAnomalyRepository implements AnomalyRepository {
 
-    // Cle = identifiant de l'anomalie. Une meme cle ne peut exister qu'une fois : pas de doublon.
-    // ConcurrentHashMap : sure si plusieurs threads (planificateur + execution manuelle) l'utilisent.
     private final Map<String, Anomaly> anomalies = new ConcurrentHashMap<>();
 
     @Override
@@ -26,7 +20,6 @@ public class InMemoryAnomalyRepository implements AnomalyRepository {
         if (anomaly == null) {
             throw new IllegalArgumentException("save : l'anomalie est null");
         }
-        // put remplace l'ancienne valeur si la cle existe deja (comportement "upsert")
         anomalies.put(anomaly.getId(), anomaly);
     }
 
@@ -56,9 +49,14 @@ public class InMemoryAnomalyRepository implements AnomalyRepository {
         });
     }
 
-    /**
-     * Garde les anomalies qui verifient le filtre, de la plus recente a la plus ancienne.
-     */
+    @Override
+    public Anomaly findById(String id) {
+        if (id == null) {
+            return null;
+        }
+        return anomalies.get(id);
+    }
+
     private List<Anomaly> rechercher(Predicate<Anomaly> filtre) {
         return anomalies.values().stream()
                 .filter(filtre)

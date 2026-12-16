@@ -45,6 +45,33 @@ public class InMemoryLogRepository implements LogRepository {
         });
     }
 
+    @Override
+    public LogEvent findById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (LogEvent e : findAll()) {
+            if (id.equals(e.getId())) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public List<LogEvent> findByService(String service) {
+        List<LogEvent> result = new ArrayList<>();
+        if (service == null) {
+            return result;
+        }
+        for (LogEvent e : findAll()) {
+            if (e.getService() != null && service.equalsIgnoreCase(e.getService())) {
+                result.add(e);
+            }
+        }
+        return result;
+    }
+
     private List<LogEvent> query(Predicate<LogEvent> filter) {
         List<LogEvent> snapshot;
         synchronized (database) {

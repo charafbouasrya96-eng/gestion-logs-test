@@ -39,7 +39,6 @@ public class MongoLogRepository implements LogRepository {
             collection.insertOne(toDocument(event));
             System.out.println("💾 [MONGODB] Log saved: " + event.getMessage());
         } catch (MongoException e) {
-            // On ne propage pas l'erreur : une panne MongoDB ne doit pas couper la connexion du client.
             System.err.println("❌ [MONGODB] Echec de sauvegarde : " + e.getMessage());
         }
     }
@@ -64,6 +63,26 @@ public class MongoLogRepository implements LogRepository {
         return find(Filters.and(
                 Filters.gte("receivedTimestamp", Date.from(from)),
                 Filters.lt("receivedTimestamp", Date.from(to))));
+    }
+
+    @Override
+    public LogEvent findById(String id) {
+        if (id == null) {
+            return null;
+        }
+        Document doc = collection.find(Filters.eq("_id", id)).first();
+        if (doc == null) {
+            return null;
+        }
+        return fromDocument(doc);
+    }
+
+    @Override
+    public List<LogEvent> findByService(String service) {
+        if (service == null) {
+            return new ArrayList<>();
+        }
+        return find(Filters.eq("service", service));
     }
 
     private List<LogEvent> find(Bson filter) {
