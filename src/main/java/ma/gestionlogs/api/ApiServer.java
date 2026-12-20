@@ -25,6 +25,11 @@ public class ApiServer {
 
     public static void main(String[] args) throws IOException {
         MongoConnection mongo = new MongoConnection();
+        if (!mongo.ping()) {
+            System.err.println("MongoDB inaccessible : verifiez que le service MongoDB est demarre. Arret de l'API.");
+            mongo.close();
+            return;
+        }
         Runtime.getRuntime().addShutdownHook(new Thread(mongo::close));
 
         LogRepository logRepository = new MongoLogRepository(mongo.getLogsCollection());

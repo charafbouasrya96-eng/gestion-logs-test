@@ -21,6 +21,9 @@ public class HealthController implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try {
+            if (ApiResponses.preflight(exchange)) {
+                return;
+            }
             String path = exchange.getRequestURI().getPath();
 
             if (!path.equals("/api/health")) {

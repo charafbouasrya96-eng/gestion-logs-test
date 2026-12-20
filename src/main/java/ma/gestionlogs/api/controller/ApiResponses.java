@@ -26,6 +26,22 @@ public final class ApiResponses {
         }
     }
 
+    /**
+     * Repond a la requete de verification CORS (OPTIONS) que le navigateur envoie avant
+     * une requete avec en-tete Authorization. Renvoie vrai si la requete a ete traitee.
+     */
+    public static boolean preflight(HttpExchange exchange) throws IOException {
+        if (!"OPTIONS".equals(exchange.getRequestMethod())) {
+            return false;
+        }
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, OPTIONS");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+        exchange.getResponseHeaders().set("Access-Control-Max-Age", "600");
+        exchange.sendResponseHeaders(204, -1);
+        return true;
+    }
+
     public static void error(HttpExchange exchange, int code, String message) throws IOException {
         send(exchange, code, new Document("error", message));
     }

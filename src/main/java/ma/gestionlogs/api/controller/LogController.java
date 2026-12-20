@@ -25,6 +25,9 @@ public class LogController implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try {
+            if (ApiResponses.preflight(exchange)) {
+                return;
+            }
             if (!"GET".equals(exchange.getRequestMethod())) {
                 ApiResponses.error(exchange, 405, "Method not allowed");
                 return;
