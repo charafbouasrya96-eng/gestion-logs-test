@@ -18,7 +18,8 @@ public class MongoConnection implements AutoCloseable {
     private static final String DEFAULT_DATABASE = "gestion_logs";
     private static final String LOGS_COLLECTION = "logs";
     private static final String ANOMALIES_COLLECTION = "anomalies";
-
+    private static final String SECURITY_AUDIT_COLLECTION = "security_audit";
+    private static final String USERS_COLLECTION = "users";
     private final MongoClient client;
     private final MongoDatabase database;
 
@@ -30,13 +31,20 @@ public class MongoConnection implements AutoCloseable {
         this.client = MongoClients.create(uri);
         this.database = client.getDatabase(databaseName);
     }
-
+    
+    public MongoCollection<Document> getSecurityAuditCollection() {
+        return database.getCollection(SECURITY_AUDIT_COLLECTION);
+    }
+    
     public MongoCollection<Document> getLogsCollection() {
         return database.getCollection(LOGS_COLLECTION);
     }
 
     public MongoCollection<Document> getAnomaliesCollection() {
         return database.getCollection(ANOMALIES_COLLECTION);
+    }
+    public MongoCollection<Document> getUsersCollection() {
+        return database.getCollection(USERS_COLLECTION);
     }
 
     /** Retourne true si le serveur MongoDB répond. */

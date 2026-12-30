@@ -1,3 +1,4 @@
+
 # Maven build files
 target/
 
@@ -12,3 +13,4 @@ target/
 # Local secrets
 .env
 application-local.properties
+/src/main/resources/application.properties
